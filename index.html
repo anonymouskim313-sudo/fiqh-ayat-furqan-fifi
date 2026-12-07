@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jalan Bersama Rasul</title>
+<script>
+/* ===== TETAPAN ADMIN =====
+   Tampal URL Web App Apps Script (berakhir /exec) di antara tanda petik.
+   Biarkan kosong jika mahu main tanpa merekod data. */
+window.API_URL = "https://script.google.com/macros/s/AKfycbx3uuOe_mJRNvsVa_gL34U0cBEBO_bZAsbgE82bLm5p-6r2UjZVmiNpxY88QKOx616b/exec";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: santai, ceria, tapi hormat pada ayat suci
+   IDEA: peta perjalanan musafir malam — "sabila" (jalan) bersama Rasul, gerbang demi gerbang
+   PICTURE: padang pasir malam berbintang, jalan berliku, gerbang berkubah berlentera, pengembara berjalan
+   COLOUR and TYPE: firuzah malam, pasir keemasan, aksen kunyit; Baloo 2 + Nunito + Amiri
+   LAYOUT: pemandangan penuh lebar di atas, papan permainan satu lajur di bawah */
+:root{color-scheme:light dark;--bg:light-dark(#e6f5f3,#08181e);--card:light-dark(#ffffff,#10303a);--ink:light-dark(#102a36,#e8f4f2);--mute:light-dark(#4c6670,#9fbcc2);--tq:light-dark(#139a90,#2fb8ac);--tqd:light-dark(#0c6b64,#1b7d74);--tq2:light-dark(#d3efeb,#18434c);--sf:light-dark(#e3910b,#f2b23a);--bad:light-dark(#c8402e,#ff7a66);--line:light-dark(#cfe3e0,#24505a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.ar{font-family:Amiri,"Traditional Arabic",serif;direction:rtl;font-size:26px;line-height:1.9}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,14px)}
+.wrap{max-width:1000px;margin:0 auto}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:800;transition:transform .12s,box-shadow .12s,background .2s}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sf);outline-offset:2px}
+.btn{background:var(--tq);color:#fff;box-shadow:0 5px 0 var(--tqd)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--tqd)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--tqd)}
+.btn.gold{background:var(--sf);color:#241500;box-shadow:0 5px 0 #a8650a}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+@keyframes tw{50%{opacity:.25}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes glow{50%{opacity:.55}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(#06222a,#0d4a4c);color:#fff;padding-bottom:0;position:relative;overflow:hidden}
+.th{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,6vw,52px);background:linear-gradient(90deg,#fff,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{margin:6px 0 0;opacity:.9;max-width:58ch}
+.hud{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 14px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap;min-height:38px}
+.chip b{font-family:"Baloo 2";font-size:20px;color:#ffd27a}
+.chip.bump{animation:pop .4s}
+#combo{background:var(--sf);color:#241500;display:none}
+#combo.on{display:flex;animation:pop .4s}
+#mute{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;min-height:38px;padding:5px 14px}
+.lamp{transition:opacity .4s,filter .4s}.lamp.off{opacity:.25;filter:grayscale(1)}
+.lamp .fl{animation:glow 1.6s infinite;transform-origin:8px 12px}
+.scene{margin-top:16px;position:relative}
+.scene svg{width:100%;height:auto;display:block}
+.tw{animation:tw 3s infinite}
+.gt{--df:#0b4f4a;--ds:#7fe0d6;--lf:#6fd3c8}
+.gt.done{--df:#e3910b;--ds:#ffe1a1;--lf:#fff2c4}
+.gt.now{--df:#139a90;--ds:#fff;--lf:#ffd27a;animation:glow 1.8s infinite}
+#walk>g{animation:bob .5s infinite}
+.labels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;font-size:13px;font-weight:800;color:#b6e6df;padding:8px 0 14px;background:#d8b46a1a}
+.labels span{transition:color .3s}.labels .on{color:#ffd27a}.labels .ok{color:#fff}
+@media(max-width:600px){.labels{font-size:10.5px}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div class="th">
+      <div>
+        <h1>Jalan Bersama Rasul</h1>
+        <p>Game kefahaman Surah al-Furqan ayat 27–30. Lima gerbang, tiga pelita. Jangan sampai menggigit jari!</p>
+      </div>
+      <div class="hud">
+        <div class="chip" id="cp">Mata <b id="pts">0</b></div>
+        <div class="chip" id="lives" aria-label="Pelita"></div>
+        <div class="chip" id="combo">Combo <b id="cb">x3</b></div>
+        <button id="mute" aria-pressed="false">Bunyi: on</button>
+      </div>
+    </div>
+  </div>
+  <div class="scene">
+    <svg viewBox="0 0 1000 250" role="img" aria-label="Peta perjalanan pengembara melalui lima gerbang">
+      <defs>
+        <linearGradient id="dn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e6a66"/><stop offset="1" stop-color="#0e3d3e"/></linearGradient>
+        <linearGradient id="dn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c27c"/><stop offset="1" stop-color="#b8894a"/></linearGradient>
+        <radialGradient id="mg"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+        <symbol id="s8" viewBox="-10 -10 20 20"><rect x="-6" y="-6" width="12" height="12"/><rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/></symbol>
+        <g id="gate"><rect x="-26" y="-6" width="52" height="46" rx="3" fill="#0a3b38"/><path style="fill:var(--df);stroke:var(--ds);stroke-width:2.5;transition:fill .5s" d="M-24 40 V-2 Q-24 -36 0 -50 Q24 -36 24 -2 V40 Z"/><path d="M-11 40 V4 Q-11 -12 0 -18 Q11 -12 11 4 V40Z" fill="#06222a"/><line x1="0" y1="-50" x2="0" y2="-62" stroke="#ffe1a1" stroke-width="2"/><circle cx="0" cy="-64" r="3" fill="#ffe1a1"/><line x1="0" y1="-18" x2="0" y2="-6" stroke="#ffe1a1" stroke-width="1.5"/><rect class="lant" x="-4" y="-6" width="8" height="10" rx="2" style="fill:var(--lf)"/></g>
+      </defs>
+      <circle cx="860" cy="48" r="70" fill="url(#mg)"/>
+      <circle cx="860" cy="48" r="26" fill="#ffe9b0"/><circle cx="872" cy="40" r="23" fill="#0a2d33"/>
+      <g id="stars" fill="#fff"></g>
+      <path d="M0 150 Q120 100 260 135 T520 120 T780 130 T1000 110 V250 H0Z" fill="url(#dn1)" opacity=".8"/>
+      <path d="M0 175 Q160 140 330 170 T650 165 T1000 160 V250 H0Z" fill="#165552"/>
+      <path d="M0 205 Q200 170 420 200 T800 190 T1000 195 V250 H0Z" fill="url(#dn2)"/>
+      <path id="road" d="M20 228 C140 170 210 230 300 200 S470 150 560 192 S730 232 800 190 S930 150 985 168" fill="none" stroke="#f3dfaa" stroke-width="18" stroke-linecap="round"/>
+      <path d="M20 228 C140 170 210 230 300 200 S470 150 560 192 S730 232 800 190 S930 150 985 168" fill="none" stroke="#9a6a2c" stroke-width="2.5" stroke-dasharray="8 12"/>
+      <g id="gates"></g>
+      <g id="walk"><g><ellipse cy="15" rx="12" ry="3" fill="rgba(0,0,0,.25)"/><path d="M-10 14 Q-11 -2 0 -6 Q11 -2 10 14Z" fill="#f7f1e1"/><circle cy="-12" r="8" fill="#e9b98a"/><path d="M-9 -14 Q0 -26 9 -14 Q0 -18 -9 -14Z" fill="#fff"/><rect x="6" y="-2" width="8" height="10" rx="2" fill="#e3910b"/><line x1="-12" y1="-14" x2="-14" y2="16" stroke="#7a4b1e" stroke-width="2.5" stroke-linecap="round"/></g></g>
+    </svg>
+    <div class="labels" id="labels"></div>
+  </div>
+</header>
+
+<style>
+.stage{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 14px 40px light-dark(rgba(16,42,54,.1),rgba(0,0,0,.4));position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,var(--tq),var(--sf),var(--tq))}
+.stage.enter>*{animation:rise .45s both}
+.stage.enter>*:nth-child(2){animation-delay:.05s}.stage.enter>*:nth-child(3){animation-delay:.1s}.stage.enter>*:nth-child(4){animation-delay:.15s}.stage.enter>*:nth-child(n+5){animation-delay:.2s}
+.stage h2{font-size:clamp(26px,4vw,36px)}
+.kick{display:inline-block;font-weight:800;font-size:13px;color:var(--tq);margin-bottom:4px}
+.sub{color:var(--mute);margin:6px 0 18px}
+.ay{border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:12px;background:light-dark(#f8fdfc,#0d2a32)}
+.n{display:inline-block;background:var(--sf);color:#241500;border-radius:999px;padding:0 12px;font-weight:800;font-size:13px}
+.ay p{margin:4px 0 0}
+.note{font-size:13px;color:var(--mute)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;direction:rtl;min-height:70px;padding:12px;border-radius:16px;border:2px dashed var(--line);margin:10px 0;align-items:center}
+.tile{font-family:Amiri,serif;font-size:24px;background:var(--tq2);color:var(--ink);padding:4px 16px;font-weight:700;box-shadow:0 4px 0 var(--line);animation:pop .3s}
+.tile:hover{transform:translateY(-3px)}
+.tile.used{opacity:.2;pointer-events:none;box-shadow:none}
+#ans .tile{background:var(--tq);color:#fff;box-shadow:0 4px 0 var(--tqd)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--tq2);color:var(--ink);font-weight:700;margin:9px 0;padding:12px 16px;box-shadow:0 4px 0 var(--line)}
+.opt:hover:not(:disabled){transform:translateX(4px)}
+.opt i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-family:"Baloo 2"}
+.opt.ok,.m.ok{background:var(--tq);color:#fff;animation:pop .35s}
+.opt.no,.m.no{background:var(--bad);color:#fff}
+.opt.mid{background:var(--sf);color:#241500}
+.shk{animation:shake .4s}
+.m{width:100%;background:var(--tq2);color:var(--ink);font-weight:700;margin:6px 0;box-shadow:0 4px 0 var(--line)}
+.m.sel{outline:3px solid var(--sf);transform:scale(1.03)}
+.m.gone{opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .35s,transform .35s}
+.fb{border-radius:16px;padding:14px 16px;margin-top:14px;background:light-dark(#fff6e3,#2c2612);border-inline-start:6px solid var(--sf);animation:rise .35s both}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
+.bar{height:12px;background:var(--tq2);border-radius:99px;overflow:hidden;flex:1 1 160px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tq),var(--sf));transition:width .4s}
+.ring{width:64px;height:64px;flex:none}
+.ring circle{fill:none;stroke-width:7}
+.tf{display:flex;gap:12px}.tf button{flex:1;font-size:20px;min-height:60px}
+.big{font-size:clamp(52px,10vw,84px);font-family:"Baloo 2";color:var(--sf);line-height:1;animation:pop .6s}
+.splash{text-align:center;padding:10px 0}
+.splash svg{width:min(260px,70%);height:auto;animation:spin 60s linear infinite}
+.splash input{width:min(360px,100%);font-size:18px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;margin:14px 0}
+.cert{border:3px double var(--sf);border-radius:20px;padding:22px;text-align:center;background:light-dark(#fffaf0,#1a2a22)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:16px 0}
+.bdg{border-radius:16px;padding:10px 6px;background:var(--tq2);font-size:13px;font-weight:800;animation:pop .5s both}
+.bdg svg{width:46px;height:46px;display:block;margin:0 auto 4px}
+.bdg.dim{opacity:.55}
+#ov{position:fixed;inset:0;display:none;place-items:center;background:rgba(4,20,24,.72);z-index:20;padding:20px}
+#ov.on{display:grid}
+#ov div{background:var(--card);color:var(--ink);border-radius:24px;padding:28px 34px;text-align:center;animation:pop .45s;max-width:420px}
+#ov h3{font-size:34px;color:var(--sf)}
+.fx{position:fixed;pointer-events:none;font-family:"Baloo 2";font-weight:800;font-size:26px;z-index:30;animation:up 1s forwards;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:25;width:100%;height:100%}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.ar{font-size:22px}.tile{font-size:21px}}
+</style>
+<main class="band">
+  <div class="wrap"><section class="stage" id="stage" aria-live="polite"></section></div>
+</main>
+<div id="ov" role="status"><div><p class="kick" id="ovk"></p><h3 id="ovt"></h3><p id="ovp"></p></div></div>
+<canvas id="cf"></canvas>
+
+<script>
+{
+const AY=[
+ {n:27,a:"وَيَوْمَ يَعَضُّ الظَّالِمُ عَلَىٰ يَدَيْهِ يَقُولُ يَا لَيْتَنِي اتَّخَذْتُ مَعَ الرَّسُولِ سَبِيلًا",m:"Dan (ingatlah) hari ketika orang zalim menggigit kedua tangannya (kerana menyesal), sambil berkata: Alangkah baiknya kalau dahulu aku mengambil jalan bersama Rasul."},
+ {n:28,a:"يَا وَيْلَتَىٰ لَيْتَنِي لَمْ أَتَّخِذْ فُلَانًا خَلِيلًا",m:"Celakalah aku! Alangkah baiknya kalau dahulu aku tidak menjadikan si fulan itu sahabat karib."},
+ {n:29,a:"لَّقَدْ أَضَلَّنِي عَنِ الذِّكْرِ بَعْدَ إِذْ جَاءَنِي ۗ وَكَانَ الشَّيْطَانُ لِلْإِنسَانِ خَذُولًا",m:"Sungguh, dia telah menyesatkan aku daripada peringatan (al-Quran) setelah ia sampai kepadaku. Dan syaitan itu sentiasa menghampakan manusia."},
+ {n:30,a:"وَقَالَ الرَّسُولُ يَا رَبِّ إِنَّ قَوْمِي اتَّخَذُوا هَٰذَا الْقُرْآنَ مَهْجُورًا",m:"Dan Rasul berkata: Wahai Tuhanku, sesungguhnya kaumku telah menjadikan al-Quran ini sesuatu yang ditinggalkan."}];
+const SUSUN=[{n:28,w:["يَا وَيْلَتَىٰ","لَيْتَنِي","لَمْ","أَتَّخِذْ","فُلَانًا","خَلِيلًا"]},{n:30,w:["وَقَالَ","الرَّسُولُ","يَا رَبِّ","إِنَّ","قَوْمِي","اتَّخَذُوا","هَٰذَا","الْقُرْآنَ","مَهْجُورًا"]}];
+const PAIRS=[["يَعَضُّ","menggigit"],["سَبِيلًا","jalan"],["خَلِيلًا","sahabat karib"],["أَضَلَّنِي","dia menyesatkan aku"],["الذِّكْر","peringatan (al-Quran)"],["خَذُولًا","menghampakan, meninggalkan"],["مَهْجُورًا","ditinggalkan, diabaikan"]];
+const QZ=[
+ {q:"Perbuatan \"menggigit kedua tangan\" dalam ayat 27 menggambarkan apa?",o:["Penyesalan yang amat dalam","Kemarahan kepada Rasul","Kelaparan di padang mahsyar","Tanda bersedia bertaubat"],c:0,e:"Ia kiasan Arab untuk penyesalan yang memuncak, pada hari yang penyesalan sudah tidak berguna lagi."},
+ {q:"Menurut riwayat asbab al-nuzul yang dinukil Ibn Kathir, \"orang zalim\" di sini merujuk kepada siapa?",o:["Abu Lahab","Uqbah bin Abi Mu'ait","Walid bin Mughirah","Abu Jahal"],c:1,e:"Uqbah pernah mendekati Islam, tetapi berpaling semula kerana didesak sahabat karibnya. Namun pengajaran ayat ini umum untuk semua yang bersikap sama."},
+ {q:"Siapakah sahabat karib yang mempengaruhi Uqbah menurut riwayat tersebut?",o:["Ubay bin Khalaf","Abu Sufyan","Suhail bin Amr","Umar al-Khattab"],c:0,e:"Ubay bin Khalaf menyuruh Uqbah berpaling dan menghina Nabi SAW. Inilah \"fulan\" yang disesali dalam ayat 28."},
+ {q:"Mengapa al-Quran menyebut \"fulan\" dan bukan nama sebenar?",o:["Nama itu terlupa","Supaya pengajaran terpakai kepada setiap sahabat yang menyesatkan","Kerana dia orang mulia","Untuk merahsiakan cerita"],c:1,e:"Penggunaan \"fulan\" menjadikan ayat ini cermin untuk semua zaman: siapa pun yang menjauhkan kita daripada kebenaran."},
+ {q:"\"Al-Zikr\" dalam ayat 29 paling tepat bermaksud...",o:["Wirid selepas solat","Al-Quran dan peringatan Allah","Majlis zikir","Kenangan lama"],c:1,e:"Al-Zikr di sini ialah peringatan Allah yang dibawa Rasul, iaitu al-Quran."},
+ {q:"Siapakah yang mengadu dalam ayat 30?",o:["Malaikat Jibril","Orang zalim","Rasulullah SAW kepada Allah","Syaitan"],c:2,e:"Rasulullah SAW mengadu kepada Allah bahawa kaumnya telah meninggalkan al-Quran."},
+ {q:"Ibn al-Qayyim menyenaraikan bentuk hajr al-Quran. Yang manakah BUKAN hajr?",o:["Tidak mahu mendengarnya","Tidak beramal dengannya","Membaca dengan tadabbur lalu mengamalkannya","Tidak menjadikannya rujukan hukum"],c:2,e:"Hajr termasuk tidak mendengar, tidak beramal, tidak berhukum, tidak bertadabbur dan tidak berubat dengannya. Tadabbur + amal ialah lawannya."},
+ {q:"\"Syaitan itu khadhula\" bermaksud syaitan...",o:["Menolong manusia di akhirat","Menghasut, kemudian meninggalkan manusia ketika paling diperlukan","Takut kepada manusia","Tidur pada bulan Ramadan"],c:1,e:"Syaitan memperdaya, kemudian berlepas tangan. Lihat juga Surah Ibrahim ayat 22."}];
+const SC=[
+ {s:"Geng kau ajak ponteng kelas mengaji petang ni sebab ada turnamen game. \"Sekali je, bro.\"",o:[["Ikut, sekali je pun",0,"\"Sekali je\" itulah pintu pertama. Ayat 29: dia menyesatkan aku SELEPAS peringatan sampai."],["Tolak dengan baik dan ajak mereka main lepas kelas",10,"Tegas tapi berhikmah. Kau pilih jalan bersama Rasul (ayat 27) tanpa putuskan silaturahim."],["Diam, pergi kelas tanpa cakap apa-apa",5,"Okey, kau selamat. Tapi menasihati kawan dengan baik lagi bernilai."]]},
+ {s:"Group WhatsApp kelas mula sebar gosip pasal seorang cikgu.",o:[["Tegur dengan sopan; kalau berterusan, keluar group",10,"Sahabat sejati menarik ke arah kebaikan. Jangan biar group jadi \"fulan\" versi digital."],["Hantar sticker gelak je",0,"Sticker pun penyertaan. Diam yang menyokong tetap menyokong."],["Mute group, buat tak tahu",5,"Melindungi diri itu baik, tapi kalau mampu menegur, lebih baik lagi."]]},
+ {s:"Kau perasan dah seminggu tak buka al-Quran. Screen time TikTok pula 4 jam sehari.",o:[["Nanti cuti sekolah aku khatam terus",0,"Bertangguh ialah jalan paling selesa ke arah hajr. Ayat 30 bukan ayat yang kita nak termasuk di dalamnya."],["Tetapkan rutin: 1 muka surat + baca terjemahan lepas Subuh",10,"Sedikit tapi berterusan. Membaca, memahami dan beramal ialah lawan kepada mahjura."],["Pasang audio al-Quran masa main game",5,"Mendengar itu satu permulaan, tapi al-Quran mahu ditadabbur, bukan sekadar latar bunyi."]]},
+ {s:"Ada seorang budak kelas yang rajin solat dan baik orangnya, tapi geng kau kata dia \"skema\".",o:[["Jauhkan diri, takut kena ejek",0,"Ukuran sahabat bukan populariti. Hadis: seseorang itu mengikut agama sahabat karibnya (riwayat Abu Daud dan al-Tirmizi)."],["Berkawan rapat dengannya, dan ajak geng kenal dia",10,"Inilah khalil yang tak akan buat kau menggigit jari di akhirat nanti."],["Kawan dengan dia senyap-senyap je",5,"Bagus kau nampak nilainya. Sekarang beranilah sikit."]]}];
+const TF=[["Penyesalan dalam ayat 27–29 berlaku di dunia ini.",0,"Penyesalan itu berlaku pada hari kiamat, ketika ia tidak lagi berguna."],["Syaitan akan membela manusia yang mengikutnya pada hari kiamat.",0,"Syaitan bersifat khadhul: dia meninggalkan manusia."],["Ayat 30 ialah aduan Rasulullah SAW kepada Allah.",1,"Betul, \"wa qala al-Rasul ya Rabbi\"."],["Mendengar al-Quran tetapi tidak mengamalkannya juga termasuk hajr.",1,"Hajr al-'amal termasuk dalam bentuk meninggalkan al-Quran."],["Pengajaran ayat 28 ialah memilih sahabat berdasarkan populariti.",0,"Ukurannya ialah agama dan akhlak, bukan populariti."],["Ayat 27 menyebut keinginan untuk mengambil jalan bersama Rasul.",1,"\"Ya laytani ittakhadhtu ma'a al-Rasuli sabila.\""]];
+const NAMES=["Tadabbur","Susun Ayat","Padan Kalimah","Kuiz Tafsir","Simulasi Sahabat","Kilat Akhir"];
+const BADGE=["Pembaca Tekun","Penyusun Ayat","Pakar Kalimah","Mufassir Muda","Sahabat Sejati","Kilat Cahaya"];
+const FR=[0,.19,.37,.56,.76,.97];
+const $=id=>document.getElementById(id);
+const st=$('stage'),road=$('road'),RL=road.getTotalLength();
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let pts=0,lives=3,gate=0,streak=0,best=0,nama='',kelas='',stat='main',perf=[],sound=true,wpos=0,tmr,actx;
+const newSid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);let sid=newSid();
+function send(jenis,x){const u=(window.API_URL||'').trim();if(!u)return;try{fetch(u,{method:'POST',mode:'no-cors',body:JSON.stringify(Object.assign({sid,kelas,nama,jenis,gerbang:gate,mata:pts,pelita:lives,combo:best,status:stat},x||{}))}).catch(()=>{})}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const lamp=off=>`<svg class="lamp ${off?'off':''}" width="18" height="22" viewBox="0 0 16 20" aria-hidden="true"><path class="fl" d="M8 1 C11 5 12 7 12 9 A4 4 0 0 1 4 9 C4 7 5 5 8 1Z" fill="#ffd27a"/><path d="M2 13 H14 L12 18 H4Z" fill="#e3910b"/></svg>`;
+const s8=(c,s)=>`<svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#s8" fill="${c}" width="${s}" height="${s}" x="${-s/2}" y="${-s/2}"/><circle r="4" fill="#fff" opacity=".85"/></svg>`;
+
+/* stars */
+$('stars').innerHTML=Array.from({length:46},()=>{const x=Math.random()*1000,y=Math.random()*120,s=3+Math.random()*7;return `<use href="#s8" class="tw" x="${x}" y="${y}" width="${s}" height="${s}" style="animation-delay:${(Math.random()*3).toFixed(2)}s" opacity="${(.5+Math.random()*.5).toFixed(2)}"/>`}).join('');
+$('gates').innerHTML=FR.slice(1).map((f,i)=>{const p=road.getPointAtLength(RL*f);return `<g class="gt" id="g${i+1}" transform="translate(${p.x.toFixed(1)} ${(p.y-46).toFixed(1)})"><use href="#gate"/></g>`}).join('');
+
+/* sound */
+function tone(f,d,t='sine',v=.15,dl=0){if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime+dl;o.type=t;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(actx.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx={ok:()=>{tone(660,.12,'triangle');tone(990,.18,'triangle',.12,.08)},bad:()=>{tone(200,.25,'sawtooth',.08);tone(150,.3,'sawtooth',.06,.1)},tap:()=>tone(520,.06,'sine',.06),win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.3,'triangle',.12,i*.1))};
+$('mute').onclick=()=>{sound=!sound;$('mute').textContent='Bunyi: '+(sound?'on':'off');$('mute').setAttribute('aria-pressed',!sound)};
+
+/* confetti */
+const cv=$('cf'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confetti(n=80){if(RM)return;cv.width=innerWidth;cv.height=innerHeight;const cols=['#ffd27a','#139a90','#e3910b','#ffffff','#7fe0d6'];
+ for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:5+Math.random()*7,c:cols[i%5],l:120});
+ if(!raf)raf=requestAnimationFrame(loop)}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l-->0&&p.y<cv.height+20);
+ for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s);cx.rotate(Math.PI/4);cx.fillRect(-p.s/2,-p.s/2,p.s,p.s);cx.restore()}
+ raf=parts.length?requestAnimationFrame(loop):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+
+/* effects */
+function fx(el,txt,col){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='fx';d.textContent=txt;d.style.color=col;d.style.left=(r.left+r.width/2-20)+'px';d.style.top=(r.top-10)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function R(h){st.classList.remove('enter');void st.offsetWidth;st.innerHTML=h;st.classList.add('enter')}
+function hud(){$('pts').textContent=pts;$('cp').classList.remove('bump');void $('cp').offsetWidth;$('cp').classList.add('bump');
+ $('lives').innerHTML='Pelita '+[0,1,2].map(i=>lamp(i>=lives)).join('');
+ for(let i=1;i<=5;i++)$('g'+i).setAttribute('class','gt '+(i<gate?'done':i===gate?'now':''));
+ $('labels').innerHTML=NAMES.map((n,i)=>`<span class="${i===gate?'on':i<gate?'ok':''}">${n}</span>`).join('');
+ const c=$('combo');if(streak>=3){c.classList.remove('on');void c.offsetWidth;c.classList.add('on');$('cb').textContent='x'+streak}else c.classList.remove('on');walk()}
+let wt=-1;
+function walk(){const to=RL*FR[Math.min(gate,5)];if(to===wt)return;wt=to;const from=wpos,t0=performance.now(),D=RM?1:1100;
+ const step=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-(-2*k+2)**2/2,p=road.getPointAtLength(from+(to-from)*e);wpos=from+(to-from)*e;$('walk').setAttribute('transform',`translate(${p.x.toFixed(1)} ${(p.y-14).toFixed(1)})`);if(k<1&&wt===to)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function good(el,base,q){streak++;best=Math.max(best,streak);const b=streak>=3?5:0;pts+=base+b;fx(el,'+'+(base+b)+(b?' combo!':''),'#e3910b');sfx.ok();hud();send('jawab',{soalan:q,betul:true})}
+function bad(el,q){streak=0;perf[gate]=false;el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');sfx.bad();lives--;hud();if(lives>0)send('jawab',{soalan:q,betul:false});else{stat='padam';send('jawab',{soalan:q,betul:false})}if(lives<=0){clearInterval(tmr);setTimeout(over,800);return true}return false}
+function banner(k,t,p,ms,fn){$('ovk').textContent=k;$('ovt').textContent=t;$('ovp').textContent=p;$('ov').classList.add('on');setTimeout(()=>{$('ov').classList.remove('on');fn&&fn()},ms)}
+function next(fn){gate++;if(perf[gate-1]===undefined)perf[gate-1]=true;hud();if(gate<=5)send('gerbang');sfx.win();confetti(70);
+ if(gate>5){banner('Perjalanan selesai','Alhamdulillah!','Mari lihat sijil kau.',1500,fn);return}
+ banner('Gerbang '+gate+' dibuka','Lencana: '+BADGE[gate-1],'Seterusnya: '+NAMES[gate],1500,fn)}
+function over(){stat='padam';R(`<span class="kick">Pelita padam</span><h2>Alamak, gelap dah!</h2><p class="sub">Jangan risau, ini bukan hari kiamat. Pintu taubat masih terbuka, jadi cuba lagi.</p><div class="big">${pts}</div><p>mata terkumpul · combo terbaik ${best}</p><button class="btn" id="re">Mula semula</button>`);$('re').onclick=()=>start(true)}
+
+/* stages */
+function splash(){R(`<div class="splash">${s8('#e3910b',22).replace('<svg','<svg style="width:min(200px,55%)"')}<h2 style="font-size:clamp(30px,5vw,44px);margin-top:10px">Assalamualaikum, pengembara!</h2><p class="sub">Tulis nama (atau nama kumpulan) untuk sijil di hujung perjalanan.</p><label for="nm" class="note">Nama pengembara</label><br><input id="nm" maxlength="40" placeholder="cth: Kumpulan Al-Fatih" autocomplete="off"><br><label for="kl" class="note">Kod kelas (diberi oleh guru)</label><br><input id="kl" maxlength="20" placeholder="cth: 3A" autocomplete="off" style="text-transform:uppercase;margin-top:6px"><br><button class="btn gold" id="go" style="font-size:20px;padding:12px 34px">Mula perjalanan</button></div>`);
+ const go=()=>{nama=$('nm').value.trim()||'Pengembara';kelas=$('kl').value.trim().toUpperCase();sfx.win();send('masuk');intro()};$('go').onclick=go;['nm','kl'].forEach(i=>$(i).onkeydown=e=>{if(e.key==='Enter')go()})}
+function intro(){R(`<span class="kick">Gerbang 0 · ${esc(nama)}</span><h2>Tadabbur dahulu</h2><p class="sub">Baca ayat dan maksudnya. Semua cabaran datang dari sini, jadi baca betul-betul ya.</p>`+
+ AY.map(a=>`<div class="ay"><span class="n">Ayat ${a.n}</span><div class="ar">${a.a}</div><p>${a.m}</p></div>`).join('')+
+ `<p class="note">Terjemahan ringkas untuk tujuan pembelajaran. Rujuk Tafsir Pimpinan ar-Rahman atau tafsir muktabar untuk huraian penuh.</p><div class="fb"><b>Inti pati:</b> Ayat 27–29 memaparkan penyesalan orang zalim di akhirat kerana memilih sahabat yang salah dan berpaling daripada al-Quran. Ayat 30 ialah aduan Rasulullah SAW tentang kaum yang meninggalkan al-Quran (hajr al-Quran).</div><div class="row"><span class="note">Tip: jawab betul 3 kali berturut-turut untuk combo +5.</span><button class="btn gold" id="go">Saya dah faham, jom!</button></div>`);
+ $('go').onclick=()=>next(()=>susun(0))}
+
+function susun(k){const S=SUSUN[k];let pick=[],wrong=0;const order=shuf(S.w.map((w,i)=>i));
+ const draw=first=>{const h=`<span class="kick">Gerbang 1 · Pusingan ${k+1}/2</span><h2>Susun Ayat ${S.n}</h2><p class="sub">Tekan kalimah ikut susunan ayat (dibaca dari kanan). Tekan kalimah dalam kotak jawapan untuk buang.</p>
+ <div class="tiles" id="ans">${pick.length?pick.map((i,j)=>`<button class="tile" data-r="${j}">${S.w[i]}</button>`).join(''):'<span class="note" style="direction:ltr">Kotak jawapan</span>'}</div>
+ <div class="tiles" style="border-style:solid">${order.map(i=>`<button class="tile ${pick.includes(i)?'used':''}" data-i="${i}">${S.w[i]}</button>`).join('')}</div>
+ <div class="row"><div class="bar"><i style="width:${pick.length/S.w.length*100}%"></i></div><button class="btn" id="ck" ${pick.length<S.w.length?'disabled style="opacity:.45"':''}>Semak</button></div><div id="f"></div>`;
+ if(first)R(h);else st.innerHTML=h;
+ st.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx.tap();pick.push(+b.dataset.i);draw()});
+ st.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{pick.splice(+b.dataset.r,1);draw()});
+ $('ck').onclick=()=>{const ok=pick.every((v,i)=>S.w[v]===S.w[i]),f=$('f');
+  if(ok){good($('ck'),wrong?5:10,'Susun ayat '+S.n);$('ck').disabled=true;f.innerHTML=`<div class="fb"><b>Masya-Allah, tepat!</b><div class="ar">${AY.find(a=>a.n===S.n).a}</div></div><div class="row"><span></span><button class="btn" id="nx">Teruskan</button></div>`;
+   $('nx').onclick=()=>k===0?susun(1):next(padan)}
+  else{wrong++;if(bad($('ans'),'Susun ayat '+S.n))return;f.innerHTML=`<div class="fb">Susunan belum tepat. Cuba ingat semula bacaan di Gerbang 0.</div>`}}};
+ draw(true)}
+
+function padan(){const L=shuf(PAIRS.map((p,i)=>i)),Rr=shuf(PAIRS.map((p,i)=>i));let sel=null,done=0;
+ R(`<span class="kick">Gerbang 2</span><h2>Padan Kalimah</h2><p class="sub">Pilih kalimah Arab, kemudian padankan dengan maksudnya.</p><div class="row" style="margin:0 0 10px"><div class="bar"><i id="pb" style="width:0"></i></div><span class="note" id="pc">0/${PAIRS.length}</span></div><div class="grid2"><div id="L"></div><div id="Rr"></div></div><div id="f"></div>`);
+ $('L').innerHTML=L.map(i=>`<button class="m ar" style="font-size:22px;line-height:1.4" data-l="${i}">${PAIRS[i][0]}</button>`).join('');
+ $('Rr').innerHTML=Rr.map(i=>`<button class="m" data-r="${i}">${esc(PAIRS[i][1])}</button>`).join('');
+ $('L').querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx.tap();$('L').querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b});
+ $('Rr').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!sel){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}
+  if(sel.dataset.l===b.dataset.r){const s=sel;sel=null;[s,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok')});good(b,5,'Padan: '+PAIRS[+b.dataset.r][1]);setTimeout(()=>{s.classList.add('gone');b.classList.add('gone')},380);done++;$('pb').style.width=done/PAIRS.length*100+'%';$('pc').textContent=done+'/'+PAIRS.length;
+   if(done===PAIRS.length){$('f').innerHTML=`<div class="fb"><b>Semua dipadankan!</b> Kunci ayat: menyesal (يَعَضُّ), sahabat (خَلِيلًا), ditinggalkan (مَهْجُورًا).</div><div class="row"><span></span><button class="btn" id="nx">Teruskan</button></div>`;$('nx').onclick=()=>next(()=>kuiz(0))}}
+  else{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450);bad(b,'Padan: '+PAIRS[+sel.dataset.l][1])}})}
+
+function kuiz(i){const Q=QZ[i];
+ R(`<span class="kick">Gerbang 3 · Soalan ${i+1}/${QZ.length}</span><h2>Kuiz Tafsir</h2><div class="row" style="margin:8px 0 14px"><div class="bar"><i style="width:${i/QZ.length*100}%"></i></div></div><h3 style="font-size:clamp(20px,3vw,24px)">${esc(Q.q)}</h3><div>`+
+ Q.o.map((o,j)=>`<button class="opt" data-j="${j}"><i>${'ABCD'[j]}</i>${esc(o)}</button>`).join('')+`</div><div id="f"></div>`);
+ st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;st.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.j===Q.c)x.classList.add('ok')});
+  const qq='Kuiz '+(i+1)+': '+Q.q.slice(0,60);if(j===Q.c)good(b,10,qq);else{b.classList.add('no');if(bad(b,qq))return}
+  $('f').innerHTML=`<div class="fb"><b>${j===Q.c?'Betul!':'Tak tepat.'}</b> ${esc(Q.e)}</div><div class="row"><span></span><button class="btn" id="nx">${i<QZ.length-1?'Soalan seterusnya':'Teruskan'}</button></div>`;
+  $('nx').onclick=()=>i<QZ.length-1?kuiz(i+1):next(()=>sim(0))})}
+
+function sim(i){const S=SC[i];
+ R(`<span class="kick">Gerbang 4 · Situasi ${i+1}/${SC.length}</span><h2>Simulasi Sahabat</h2><p class="sub">Pelita selamat di sini, tapi setiap pilihan ada mata akhlaknya.</p><div class="ay"><p style="font-size:19px;font-weight:800">${esc(S.s)}</p></div><div>`+
+ shuf(S.o.map((o,j)=>j)).map((j,k)=>`<button class="opt" data-j="${j}"><i>${'ABC'[k]}</i>${esc(S.o[j][0])}</button>`).join('')+`</div><div id="f"></div>`);
+ st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=S.o[+b.dataset.j];st.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+  b.classList.add(o[1]===10?'ok':o[1]===0?'no':'mid');pts+=o[1];if(o[1]<10)perf[gate]=false;send('jawab',{soalan:'Simulasi '+(i+1),betul:o[1]===10});fx(b,'+'+o[1]+' akhlak',o[1]===10?'#139a90':'#e3910b');(o[1]===10?sfx.ok:o[1]?sfx.tap:sfx.bad)();hud();
+  $('f').innerHTML=`<div class="fb"><b>${o[1]===10?'Pilihan terbaik!':o[1]?'Boleh tahan.':'Hmm, fikir semula.'}</b> ${esc(o[2])}</div><div class="row"><span></span><button class="btn" id="nx">Teruskan</button></div>`;
+  $('nx').onclick=()=>i<SC.length-1?sim(i+1):next(()=>kilat(0))})}
+
+function kilat(i){clearInterval(tmr);const T=TF[i];let t=10;const C=2*Math.PI*26;
+ R(`<span class="kick">Gerbang 5 · Soalan ${i+1}/${TF.length}</span><h2>Kilat Akhir</h2><p class="sub">Benar atau salah? 10 saat setiap soalan. Lagi cepat, lagi banyak bonus!</p>
+ <div class="row" style="margin:0 0 14px;justify-content:flex-start;gap:16px;flex-wrap:nowrap"><svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" stroke="var(--tq2)"/><circle id="rg" cx="32" cy="32" r="26" stroke="var(--sf)" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 1s linear"/><text x="32" y="39" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="currentColor" id="tt">10</text></svg><h3 style="font-size:clamp(20px,3vw,26px)">${esc(T[0])}</h3></div>
+ <div class="tf"><button class="btn" data-v="1">Benar</button><button class="btn gold" data-v="0">Salah</button></div><div id="f"></div>`);
+ const ans=(v,el)=>{clearInterval(tmr);st.querySelectorAll('[data-v]').forEach(b=>b.disabled=true);const ok=v===T[1];
+  const qq='Kilat '+(i+1)+': '+T[0].slice(0,60);if(ok)good(el,5+t,qq);else if(bad(el||$('tt').closest('.row'),qq))return;
+  $('f').innerHTML=`<div class="fb"><b>${ok?'Betul! Bonus masa +'+t:v===-1?'Masa tamat!':'Salah.'}</b> ${esc(T[2])}</div><div class="row"><span></span><button class="btn" id="nx">${i<TF.length-1?'Seterusnya':'Lihat sijil'}</button></div>`;
+  $('nx').onclick=()=>i<TF.length-1?kilat(i+1):next(tamat)};
+ st.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>ans(+b.dataset.v,b));
+ tmr=setInterval(()=>{t--;const rg=$('rg');if(!rg)return clearInterval(tmr);rg.style.strokeDashoffset=C*(1-t/10);$('tt').textContent=t;if(t<=3&&t>0)tone(880,.05,'square',.04);if(t<=0)ans(-1,null)},1000)}
+
+function tamat(){confetti(160);stat='tamat';send('tamat');const r=pts>=250?["Sahabat al-Quran","Kau bukan sahaja faham ayat, kau faham pesanannya. Teruskan istiqamah!"]:pts>=170?["Musafir Istiqamah","Hampir sempurna. Ulang Kuiz Tafsir untuk kuatkan kefahaman."]:["Pengembara Bermula","Setiap perjalanan bermula dengan satu langkah. Baca semula Gerbang 0 dan cuba lagi."];
+ R(`<div class="cert"><span class="kick">Sijil Pengembara · Surah al-Furqan 27–30</span><h2 style="font-size:clamp(28px,5vw,42px);margin:6px 0">${esc(nama)}</h2><p class="sub" style="margin:0">telah menamatkan perjalanan dengan</p><div class="big">${pts}</div><p>mata · gelaran <b>${r[0]}</b> · combo terbaik ${best} · pelita berbaki ${lives}</p>
+ <div class="badges">${BADGE.map((b,i)=>`<div class="bdg ${perf[i]?'':'dim'}" style="animation-delay:${i*.12}s">${s8(perf[i]?'#e3910b':'#7fa9a4',20)}${b}<br><span class="note">${perf[i]?'Sempurna':'Selesai'}</span></div>`).join('')}</div>
+ <div class="fb" style="text-align:start">${r[1]}</div>
+ <div class="ay" style="margin-top:14px;text-align:start"><span class="n">Azam akhlak</span><p>1. Pilih sahabat yang menarik aku kepada Allah (ayat 28).<br>2. Jangan biar sesiapa menjauhkan aku daripada al-Quran (ayat 29).<br>3. Baca, faham dan amal al-Quran setiap hari supaya aku tidak termasuk dalam aduan ayat 30.</p></div></div>
+ <div class="row"><span class="note">Screenshot sijil ni untuk rekod kelas.</span><button class="btn gold" id="re">Main semula</button></div>`);$('re').onclick=()=>start(true)}
+
+function start(again){clearInterval(tmr);pts=0;lives=3;gate=0;streak=0;best=0;perf=[];stat='main';sid=newSid();hud();if(again&&nama){send('masuk');intro()}else splash()}
+start(false);
+}
+</script>
+</body>
+</html>

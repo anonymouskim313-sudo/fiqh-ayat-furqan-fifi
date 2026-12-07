@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bilik Kawalan Guru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bilik kawalan guru — jelas, tenang, sekali pandang nampak siapa tersangkut
+   IDEA: papan kawalan perjalanan — peta kelas menunjukkan setiap murid di gerbang mana
+   PICTURE: peta 6 lajur gerbang dengan cip nama murid yang bergerak secara langsung
+   COLOUR and TYPE: firuzah malam + kunyit seperti game; Baloo 2 + Nunito
+   LAYOUT: bar status, KPI, peta kelas besar, kemudian papan mata / soalan sukar / suapan, jadual penuh */
+:root{color-scheme:light dark;--bg:light-dark(#eaf5f3,#08181e);--card:light-dark(#fff,#10303a);--ink:light-dark(#102a36,#e8f4f2);--mute:light-dark(#557079,#9fbcc2);--tq:light-dark(#139a90,#2fb8ac);--tqd:light-dark(#0c6b64,#1b7d74);--tq2:light-dark(#d6efeb,#18434c);--sf:light-dark(#e3910b,#f2b23a);--bad:light-dark(#c8402e,#ff7a66);--line:light-dark(#d5e6e3,#24505a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:800;background:var(--tq);color:#fff;box-shadow:0 4px 0 var(--tqd)}
+button.ghost{background:var(--tq2);color:var(--ink);box-shadow:none}
+button.warn{background:var(--bad);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sf);outline-offset:2px}
+input{font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.band{padding:clamp(16px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+.card{background:var(--card);border-radius:20px;padding:clamp(14px,2.4vw,24px);box-shadow:0 8px 28px light-dark(rgba(16,42,54,.08),rgba(0,0,0,.35))}
+.note{font-size:13px;color:var(--mute)}
+@keyframes pulse{50%{opacity:.3}}@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(#06222a,#0d4a4c);color:#fff}
+.tr{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.top h1 span{color:#ffd27a}
+.live{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#7fe0a0;animation:pulse 1.4s infinite}
+.dot.off{background:#ffb4a8;animation:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.top .ctl button{background:rgba(255,255,255,.14);box-shadow:none}
+.setup{margin-top:16px;background:rgba(255,255,255,.08);border-radius:16px;padding:14px 16px}
+.setup summary{cursor:pointer;font-weight:800}
+.sg{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;margin-top:12px}
+.sg label{font-size:13px;font-weight:800;display:block;margin-bottom:4px}
+.sg input{background:#fff;color:#102a36;border:0}
+.steps{font-size:14px;opacity:.9;margin:12px 0 0;padding-left:20px}
+.steps code{background:rgba(255,255,255,.15);padding:1px 6px;border-radius:6px}
+.demo{display:none;margin-top:10px;background:#ffd27a;color:#241500;border-radius:10px;padding:6px 12px;font-weight:800;font-size:14px}
+.demo.on{display:inline-block}
+@media(max-width:760px){.sg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div class="tr">
+      <div><p class="note" style="color:#b6e6df;margin:0">Jalan Bersama Rasul · al-Furqan 27–30</p><h1>Bilik Kawalan <span>Guru</span></h1></div>
+      <div class="ctl">
+        <div class="live"><span class="dot off" id="dot"></span><span id="lv">Belum bersambung</span></div>
+        <button id="pause">Jeda</button>
+        <button id="now">Muat semula</button>
+      </div>
+    </div>
+    <span class="demo" id="demo">Mod contoh: data di bawah ialah contoh rekaan, bukan murid sebenar</span>
+    <details class="setup" id="setup">
+      <summary>Tetapan sambungan</summary>
+      <form class="sg" id="sf">
+        <div><label for="u">URL Web App (Apps Script)</label><input id="u" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
+        <div><label for="k">Kunci admin</label><input id="k" type="password" autocomplete="off"></div>
+        <div><label for="c">Kod kelas (kosong = semua)</label><input id="c" placeholder="3A" autocomplete="off" style="text-transform:uppercase"></div>
+        <button type="submit" style="background:#e3910b;color:#241500;box-shadow:none">Sambung</button>
+      </form>
+      <ol class="steps">
+        <li>Buka Google Sheet baru → <b>Extensions → Apps Script</b>, tampal kod <code>Code.gs</code>, tukar <code>ADMIN_KEY</code>.</li>
+        <li><b>Deploy → New deployment → Web app</b>: Execute as <b>Me</b>, Who has access <b>Anyone</b>. Salin URL <code>/exec</code>.</li>
+        <li>Tampal URL itu dalam <code>index.html</code> (baris <code>window.API_URL</code>) dan di sini, bersama kunci admin.</li>
+        <li>Beri murid kod kelas yang sama, contohnya <code>3A</code>, supaya data kelas tak bercampur.</li>
+      </ol>
+    </details>
+  </div>
+</header>
+
+<style>
+.kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.k{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 6px 20px light-dark(rgba(16,42,54,.06),rgba(0,0,0,.3))}
+.k b{display:block;font-family:"Baloo 2";font-size:clamp(30px,4vw,42px);line-height:1;color:var(--tq)}
+.k:nth-child(3) b{color:var(--sf)}.k:nth-child(4) b{color:var(--bad)}
+.k span{font-size:13px;font-weight:800;color:var(--mute)}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" style="padding-bottom:0"><div class="wrap kpi" id="kpi"></div></section>
+
+<style>
+.map h2{font-size:clamp(24px,3vw,30px)}
+.lanes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+.lane{border-radius:16px;background:var(--tq2);padding:10px;min-height:180px}
+.lane h3{font-size:16px;display:flex;justify-content:space-between;gap:6px}
+.lane h3 i{font-style:normal;background:var(--card);border-radius:999px;padding:0 9px;font-size:14px}
+.lane.fin{background:light-dark(#fff1d6,#33290f)}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pc{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 10px 4px 4px;font-size:13px;font-weight:800;animation:pop .35s;max-width:100%}
+.pc em{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#fff;background:var(--tq);font-size:12px}
+.pc.padam em{background:var(--bad)}.pc.tamat em{background:var(--sf);color:#241500}.pc.idle{opacity:.5}
+.pc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:860px){.lanes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.lanes{grid-template-columns:minmax(0,1fr)}.lane{min-height:0}}
+</style>
+<section class="band" style="padding-bottom:0">
+  <div class="wrap card map">
+    <div class="tr"><h2>Peta kelas: siapa di gerbang mana</h2><span class="note">Kelabu = tiada aktiviti lebih 3 minit · merah = pelita padam · emas = tamat</span></div>
+    <div class="lanes" id="lanes"></div>
+  </div>
+</section>
+
+<style>
+.three{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px}
+.three h2{font-size:22px;margin-bottom:10px}
+.lb{list-style:none;margin:0;padding:0;counter-reset:r}
+.lb li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lb li::before{counter-increment:r;content:counter(r);font-family:"Baloo 2";font-weight:800;font-size:20px;color:var(--mute)}
+.lb li:nth-child(-n+3)::before{color:var(--sf)}
+.lb b{font-family:"Baloo 2";font-size:20px;text-align:right}
+.q{margin:0 0 12px}
+.q p{margin:0 0 4px;font-size:14px;font-weight:700}
+.qb{display:flex;align-items:center;gap:8px}
+.qb .bar{flex:1;height:12px;border-radius:99px;background:var(--tq2);overflow:hidden}
+.qb .bar i{display:block;height:100%;background:var(--bad)}
+.qb span{font-size:13px;font-weight:800;white-space:nowrap;width:9ch;text-align:right}
+.fd{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.fd li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fd time{color:var(--mute);font-size:12px;margin-right:6px;white-space:nowrap}
+.ok{color:var(--tq);font-weight:800}.no{color:var(--bad);font-weight:800}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+@media(max-width:960px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-bottom:0">
+  <div class="wrap three">
+    <div class="card"><h2>Papan mata</h2><ol class="lb" id="lb"></ol></div>
+    <div class="card"><h2>Soalan paling banyak salah</h2><div id="qs"></div></div>
+    <div class="card"><h2>Aktiviti terkini</h2><ul class="fd" id="fd"></ul></div>
+  </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mute);padding:8px;border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog{display:flex;gap:3px}.prog i{width:16px;height:10px;border-radius:3px;background:var(--tq2)}.prog i.on{background:var(--tq)}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;background:var(--tq2);white-space:nowrap}
+.pill.padam{background:var(--bad);color:#fff}.pill.tamat{background:var(--sf);color:#241500}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tb input{max-width:280px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}}
+</style>
+<section class="band">
+  <div class="wrap card">
+    <div class="tb"><h2 style="font-size:22px">Semua pemain</h2>
+      <div class="ctl"><input id="cari" placeholder="Cari nama" aria-label="Cari nama"><button class="ghost" id="csv">Salin CSV</button><button class="warn" id="reset">Kosongkan data kelas</button></div></div>
+    <table class="stack"><thead><tr><th>Nama</th><th>Kelas</th><th>Kemajuan</th><th>Mata</th><th>Pelita</th><th>Salah</th><th>Status</th><th>Aktiviti</th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="note" id="msg"></p>
+  </div>
+</section>
+
+<div id="dlg" style="position:fixed;inset:0;background:rgba(4,20,24,.7);display:none;place-items:center;padding:20px;z-index:9"><div class="card" style="max-width:420px"><h2 style="font-size:24px">Kosongkan data?</h2><p id="dq"></p><div class="ctl" style="justify-content:flex-end"><button class="ghost" id="dn">Batal</button><button class="warn" id="dy">Ya, kosongkan</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const GATES=['Tadabbur','Susun Ayat','Padan Kalimah','Kuiz Tafsir','Simulasi Sahabat','Kilat Akhir'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get:k=>{try{return localStorage.getItem('jbr_'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('jbr_'+k,v)}catch(e){}}};
+let cfg={u:store.get('u'),k:store.get('k'),c:store.get('c')},data=null,paused=false,timer=0,last=null;
+$('u').value=cfg.u;$('k').value=cfg.k;$('c').value=cfg.c;
+if(!cfg.u)$('setup').open=true;
+
+/* contoh data untuk pratonton */
+function demoData(){const now=Date.now(),N=['Aisyah','Hakim','Nur Iman','Danish','Sofea','Irfan','Balqis','Haziq','Alya','Amsyar','Qistina','Rayyan','Hana','Luqman'];
+ const p=N.map((n,i)=>{const g=[1,2,2,3,3,3,4,4,5,5,6,6,3,2][i],tamat=g===6,padam=i===12;return{sid:'d'+i,kelas:'3A',nama:n,gerbang:Math.min(g,5),mata:g*38+(i*7)%30,pelita:padam?0:3-(i%3),combo:2+i%5,status:tamat?'tamat':padam?'padam':'main',kemaskini:new Date(now-(i===4?300000:i*9000)).toISOString(),salah:i%4}});
+ const qs=[['Kuiz 2: Menurut riwayat asbab al-nuzul... orang zalim',9,5],['Kuiz 7: Bentuk hajr al-Quran yang BUKAN hajr',8,6],['Susun ayat 30',10,4],['Padan: menghampakan, meninggalkan',12,3],['Kilat 1: Penyesalan berlaku di dunia',11,2],['Kuiz 4: Mengapa disebut fulan',13,1]].map(a=>({soalan:a[0],betul:a[1],salah:a[2]}));
+ const fd=p.slice(0,10).map((x,i)=>({masa:new Date(now-i*15000).toISOString(),nama:x.nama,jenis:i%3?'jawab':'gerbang',soalan:i%3?qs[i%6].soalan:'',betul:i%4!==1,gerbang:x.gerbang,mata:x.mata}));
+ return{pemain:p,soalan:qs,feed:fd,masa:new Date().toISOString()}}
+
+async function load(){
+ if(!cfg.u){data=demoData();$('demo').classList.add('on');status(true,'Mod contoh');render();return}
+ $('demo').classList.remove('on');
+ try{const url=cfg.u+(cfg.u.includes('?')?'&':'?')+'key='+encodeURIComponent(cfg.k)+'&kelas='+encodeURIComponent(cfg.c)+'&t='+Date.now();
+  const r=await fetch(url);const j=await r.json();
+  if(j.error){status(false,j.error);return}
+  data=j;last=new Date();status(true,'Langsung · '+last.toLocaleTimeString('ms-MY'));render();
+ }catch(e){status(false,'Gagal sambung, semak URL');}
+}
+function status(ok,t){$('dot').className='dot'+(ok&&!paused?'':' off');$('lv').textContent=paused?'Dijeda':t}
+function loop(){clearInterval(timer);if(!paused)timer=setInterval(load,5000)}
+
+const ago=t=>{const s=Math.max(0,(Date.now()-new Date(t))/1000);return s<60?Math.round(s)+' saat lalu':s<3600?Math.round(s/60)+' min lalu':new Date(t).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})};
+const idle=p=>p.status==='main'&&Date.now()-new Date(p.kemaskini)>180000;
+const where=p=>p.status==='tamat'?6:Math.max(0,Math.min(5,Number(p.gerbang)||0));
+const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+function render(){if(!data)return;const P=data.pemain||[];
+ const main=P.filter(p=>p.status==='main'&&!idle(p)).length,tm=P.filter(p=>p.status==='tamat').length,pd=P.filter(p=>p.status==='padam').length;
+ const avg=P.length?Math.round(P.reduce((a,p)=>a+(+p.mata||0),0)/P.length):0;
+ $('kpi').innerHTML=[[P.length,'Jumlah pemain'],[main,'Sedang bermain'],[tm,'Tamat perjalanan'],[pd,'Pelita padam'],[avg,'Purata mata']].map(k=>`<div class="k"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ $('lanes').innerHTML=[0,1,2,3,4,5,6].filter(i=>i!==0||P.some(p=>where(p)===0)).map(i=>{const who=P.filter(p=>where(p)===i);const t=i===6?'Tamat':i+'. '+GATES[i];
+  return `<div class="lane ${i===6?'fin':''}"><h3>${t}<i>${who.length}</i></h3><div class="who">${who.map(p=>`<span class="pc ${esc(p.status)} ${idle(p)?'idle':''}" title="${esc(p.nama)} · ${esc(p.mata)} mata"><em>${esc(ini(p.nama))}</em><span>${esc(p.nama)}</span></span>`).join('')||'<span class="empty">Kosong</span>'}</div></div>`}).join('');
+ const top=[...P].sort((a,b)=>b.mata-a.mata).slice(0,10);
+ $('lb').innerHTML=top.map(p=>`<li><span>${esc(p.nama)}<br><span class="note">${where(p)===6?'Tamat':'Gerbang '+esc(p.gerbang)} · ${esc(p.kelas)}</span></span><b>${esc(p.mata)}</b></li>`).join('')||'<li class="empty">Belum ada pemain.</li>';
+ const Q=(data.soalan||[]).filter(q=>q.salah>0).map(q=>({...q,r:q.salah/(q.betul+q.salah)})).sort((a,b)=>b.r-a.r||b.salah-a.salah).slice(0,7);
+ $('qs').innerHTML=Q.map(q=>`<div class="q"><p>${esc(q.soalan)}</p><div class="qb"><div class="bar"><i style="width:${Math.round(q.r*100)}%"></i></div><span>${Math.round(q.r*100)}% salah</span></div><span class="note">${q.salah} salah · ${q.betul} betul</span></div>`).join('')||'<p class="empty">Belum ada jawapan salah. Alhamdulillah, atau mereka belum mula.</p>';
+ $('fd').innerHTML=(data.feed||[]).map(f=>`<li><time>${esc(ago(f.masa))}</time><b>${esc(f.nama)}</b> ${f.jenis==='jawab'?`<span class="${String(f.betul)==='true'?'ok':'no'}">${String(f.betul)==='true'?'betul':'salah'}</span> · ${esc(f.soalan)}`:f.jenis==='gerbang'?'membuka gerbang '+esc(f.gerbang):f.jenis==='tamat'?'<span class="ok">tamat perjalanan</span> dengan '+esc(f.mata)+' mata':'mula bermain'}</li>`).join('')||'<li class="empty">Menunggu murid bermain…</li>';
+ table()}
+function table(){if(!data)return;const q=$('cari').value.trim().toLowerCase();
+ const P=(data.pemain||[]).filter(p=>!q||String(p.nama).toLowerCase().includes(q)).sort((a,b)=>where(b)-where(a)||b.mata-a.mata);
+ $('tb').innerHTML=P.map(p=>{const w=where(p);return `<tr><td data-l="Nama"><b>${esc(p.nama)}</b></td><td data-l="Kelas">${esc(p.kelas)}</td><td data-l="Kemajuan"><div class="prog" aria-label="${w} daripada 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=w?'on':''}"></i>`).join('')}</div></td><td class="n" data-l="Mata">${esc(p.mata)}</td><td class="n" data-l="Pelita">${esc(p.pelita)}/3</td><td class="n" data-l="Salah">${esc(p.salah)}</td><td data-l="Status"><span class="pill ${esc(p.status)}">${p.status==='main'?(idle(p)?'senyap':'bermain'):esc(p.status)}</span></td><td data-l="Aktiviti">${esc(ago(p.kemaskini))}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Tiada pemain.</td></tr>'}
+
+$('sf').onsubmit=e=>{e.preventDefault();cfg={u:$('u').value.trim(),k:$('k').value,c:$('c').value.trim().toUpperCase()};['u','k','c'].forEach(x=>store.set(x,cfg[x]));$('setup').open=false;load();loop()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Sambung':'Jeda';status(true,last?'Langsung · '+last.toLocaleTimeString('ms-MY'):'Mod contoh');loop();if(!paused)load()};
+$('now').onclick=load;$('cari').oninput=table;
+$('csv').onclick=async()=>{if(!data)return;const rows=[['Nama','Kelas','Gerbang','Mata','Pelita','Salah','Status','Kemaskini'],...data.pemain.map(p=>[p.nama,p.kelas,p.status==='tamat'?'Tamat':p.gerbang,p.mata,p.pelita,p.salah,p.status,p.kemaskini])];
+ const t=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');try{await navigator.clipboard.writeText(t);$('msg').textContent='CSV disalin. Tampal dalam Excel atau Google Sheets.'}catch(e){$('msg').textContent='Tak dapat salin. Data penuh ada dalam Google Sheet anda (tab Pemain).'}};
+$('reset').onclick=()=>{if(!cfg.u){$('msg').textContent='Mod contoh: tiada data sebenar untuk dikosongkan.';return}$('dq').textContent=cfg.c?`Semua rekod kelas ${cfg.c} akan dipadam dari Google Sheet. Tindakan ini tak boleh diundur.`:'Kod kelas kosong: SEMUA rekod semua kelas akan dipadam. Tindakan ini tak boleh diundur.';$('dlg').style.display='grid'};
+$('dn').onclick=()=>$('dlg').style.display='none';
+$('dy').onclick=async()=>{$('dlg').style.display='none';try{const r=await fetch(cfg.u+'?action=reset&key='+encodeURIComponent(cfg.k)+'&kelas='+encodeURIComponent(cfg.c));const j=await r.json();$('msg').textContent=j.ok?'Data dikosongkan.':(j.error||'Gagal.');load()}catch(e){$('msg').textContent='Gagal sambung.'}};
+setInterval(()=>{if(data)render()},30000);
+load();loop();
+}
+</script>
+</body>
+</html>
